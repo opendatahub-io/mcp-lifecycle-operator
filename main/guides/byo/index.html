@@ -1425,12 +1425,13 @@
 <ul>
 <li><code>source</code></li>
 <li><code>config.arguments</code>, <code>config.env</code>, <code>config.envFrom</code>, and <code>config.storage</code></li>
-<li><code>runtime.replicas</code>, <code>runtime.resources</code>, <code>runtime.security</code>, and <code>runtime.health</code></li>
+<li><code>runtime.replicas</code>, <code>runtime.strategy</code>, <code>runtime.resources</code>, <code>runtime.security</code>, and <code>runtime.health</code></li>
 <li><code>network</code></li>
 </ul>
 <p>The operator does not create a NetworkPolicy for a referenced workload. Ensure its network policies allow the operator to reach the MCP endpoint, along with any clients or gateway that need access.</p>
 <p>When <code>serviceRef</code> is set, <code>mcp.stateless</code> is rejected because session affinity belongs to the existing Service. When both references are set, <code>extraLabels</code> and <code>extraAnnotations</code> are also rejected; these fields apply only to managed workload resources.</p>
 <p>You cannot add or remove <code>workloadRef</code> after creating an MCPServer. Create a new MCPServer to switch between managed and existing workloads. You can update the referenced workload name or kind, and add, change, or remove <code>serviceRef</code> as needed, provided the resulting configuration is valid.</p>
+<p>When you add <code>serviceRef</code> pointing to a different Service, the operator deletes the Service it previously managed for the MCPServer once it resolves the referenced endpoint. This can happen before the MCP handshake succeeds. Clients using the old Service address can lose connectivity. Verify the replacement Service reaches the intended MCP endpoint and plan to update those clients before switching.</p>
 <h2 id="availability-and-discovery">Availability and discovery<a class="headerlink" href="#availability-and-discovery" title="Permanent link">&para;</a></h2>
 <p>The operator reads availability from the referenced workload's status:</p>
 <ul>
@@ -1445,7 +1446,7 @@
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>kubectl<span class="w"> </span>get<span class="w"> </span>deployment<span class="w"> </span>existing-mcp<span class="w"> </span>-n<span class="w"> </span>default
 </span></code></pre></div>
 <p>The <code>WORKLOAD</code> column identifies a referenced workload as, for example, <code>BYO:Deployment/existing-mcp</code>. Status records that identity in <code>workloadName</code> and <code>workloadSummary</code>; <code>deploymentName</code> is reserved for managed Deployments. <code>serviceName</code> identifies the referenced or generated Service.</p>
-<p><code>Verified</code> reports endpoint verification independently of workload availability. The operator publishes <code>status.address</code> only when <code>Verified=True</code>; an authentication-protected endpoint can report reason <code>AuthSkipped</code> when it is reachable but requires credentials. The published address is the internal Service URL, or the gateway URL when gateway integration supplies one.</p>
+<p>The operator verifies the endpoint only when it determines that the workload is available. If the workload becomes unavailable, the operator clears verification and withdraws the published address. The operator publishes <code>status.address</code> only when <code>Verified=True</code>. An authentication-protected endpoint can report <code>Verified=True</code> with reason <code>AuthSkipped</code> when it is reachable but requires credentials. The published address is the internal Service URL, or the gateway URL when gateway integration supplies one.</p>
 
 
 
