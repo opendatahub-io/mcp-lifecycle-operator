@@ -1921,6 +1921,12 @@ resources (e.g., HTTPRoute for the "httproute" provider).</p>
 <td>Optional: {} <br /></td>
 </tr>
 <tr>
+<td><code>ingressSources</code> <em><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.28/#networkpolicypeer-v1-networking">NetworkPolicyPeer</a> array</em></td>
+<td>IngressSources are the sources the gateway uses to reach the MCP server<br />(e.g. the gateway's data-plane pods and, for brokered gateways, the broker),<br />set by the integration controller. Under the operator's restricted<br />NetworkPolicy posture they are admitted to the MCP server port unless the<br />MCPServer sets spec.network.ingressFrom.</td>
+<td></td>
+<td>Optional: {} <br /></td>
+</tr>
+<tr>
 <td><code>conditions</code> <em><a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.28/#condition-v1-meta">Condition</a> array</em></td>
 <td>Conditions represent the latest available observations of the binding's state.<br />Standard condition types:<br />- "Registered": The integration controller has processed this binding<br />  and created the necessary gateway resources.</td>
 <td></td>

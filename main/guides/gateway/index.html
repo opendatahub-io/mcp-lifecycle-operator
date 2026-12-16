@@ -1215,6 +1215,7 @@
 <li>Read configuration from the ConfigMap referenced by <code>spec.configRef</code></li>
 <li>Create provider-specific resources owned by the binding (for automatic cleanup)</li>
 <li>Update the binding status with a <code>Registered</code> condition and optionally set <code>status.url</code></li>
+<li>Report in <code>status.ingressSources</code> the sources your gateway uses to reach the MCP server (for example the namespace of its data-plane pods), as NetworkPolicy peers. Under the operator's restricted NetworkPolicy posture, only these sources (plus the operator itself) are admitted to the MCP server port, so tool calls through the gateway are blocked if they are missing</li>
 </ol>
 <p>The MCPServer controller reflects the binding status automatically - your provider only needs to manage the <code>MCPGatewayBinding</code> status, not the MCPServer status directly.</p>
 <h3 id="adding-an-in-tree-provider">Adding an In-Tree Provider<a class="headerlink" href="#adding-an-in-tree-provider" title="Permanent link">¶</a></h3>
