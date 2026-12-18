@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../images/favicon-64.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -53,7 +53,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1564,8 +1564,10 @@
 <p>As soon as <code>egressTo</code> or <code>egressPorts</code> is set, the operator prepends an egress rule allowing UDP and TCP port <code>53</code> so pods can still resolve names. Use <code>dnsEgressPeer</code> to narrow that rule to your cluster's DNS service. <code>dnsEgressPeer</code> on its own does <strong>not</strong> activate egress restrictions.</p>
 </div>
 <div class="admonition warning">
-<p class="admonition-title">Restricted default posture needs an explicit <code>ingressFrom</code></p>
-<p>The operator can be started with <code>--network-policy-default-posture=restricted</code>. Under that posture an MCPServer that omits <code>spec.network.ingressFrom</code> gets a <strong>deny-all</strong> ingress policy instead of the open default. This deny only takes effect where a NetworkPolicy-enforcing network plugin (CNI) is installed - without one the policy has no effect and untrusted pods can still reach the server. It is also <strong>additive</strong> with other NetworkPolicies: Kubernetes unions the ingress rules of every policy that selects the pod, so a deny-all here does not override an allow rule from another applicable policy. Where the policy is enforced, the operator completes the MCP handshake by connecting to the server pod, so a deny-all ingress also blocks the operator itself (and any gateway): the server never reaches <code>Verified</code> and no <code>status.address</code> is published. Under restricted posture always set <code>ingressFrom</code> with peers that match the operator pods and every gateway source that must reach the server - the operator never adds an implicit peer for itself. This flag only changes the default for <em>unconfigured</em> dimensions; an explicit <code>spec.network</code> value is always honored regardless of posture.</p>
+<p class="admonition-title">Restricted default posture only admits the operator and the gateway</p>
+<p>The operator can be started with <code>--network-policy-default-posture=restricted</code>. Under that posture an MCPServer that omits <code>spec.network.ingressFrom</code> gets a deny-by-default ingress policy instead of the open default. The policy only admits the operator's own pods (needed for the MCP handshake) and, for gateway-routed servers, the sources the gateway provider reports in the <code>MCPGatewayBinding</code> <code>status.ingressSources</code>: the Gateway namespace for <code>httproute</code>, and the extension (broker) and Gateway namespaces for <code>kuadrant</code>. The gateway's data-plane pods therefore have to run in the Gateway namespace. This is the default for Istio-based gateways (including OpenShift). Envoy Gateway runs them in its controller namespace by default, so enable its <a href="https://gateway.envoyproxy.io/docs/tasks/operations/gateway-namespace-mode/">Gateway Namespace Mode</a> (use v1.9.5 on the 1.9 line or v1.10.1+ on the 1.10 line, which fix <a href="https://github.com/envoyproxy/gateway/security/advisories/GHSA-f4q8-qv6f-hp9j">GHSA-f4q8-qv6f-hp9j</a> in that mode) or set <code>ingressFrom</code> on the MCPServer. An explicit <code>ingressFrom</code> replaces all of these derived peers, so it must list the operator pods and every gateway source that has to reach the server.</p>
+<p>The derived peers use a <code>namespaceSelector</code> alone, so every pod in the admitted namespace can reach the MCP server port - not just the gateway's data-plane pods. In shared namespaces where untrusted workloads run alongside the gateway, set an explicit <code>ingressFrom</code> with both <code>namespaceSelector</code> and <code>podSelector</code> to limit access to the intended pods.</p>
+<p>The policy only takes effect where a NetworkPolicy-enforcing network plugin (CNI) is installed - without one it has no effect and untrusted pods can still reach the server. It is also <strong>additive</strong> with other NetworkPolicies: Kubernetes unions the ingress rules of every policy that selects the pod, so the restriction here does not override an allow rule from another applicable policy. This flag only changes the default for <em>unconfigured</em> dimensions; an explicit <code>spec.network</code> value is always honored regardless of posture.</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">Observing the effective posture</p>
