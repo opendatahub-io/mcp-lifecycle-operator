@@ -39,6 +39,9 @@ type Endpoint struct {
 	Server string `json:"server"`
 	// URL is the in-cluster MCP endpoint URL for the server.
 	URL string `json:"url"`
+	// CABundle contains only PEM certificates. When present it replaces the
+	// system roots for this HTTPS endpoint.
+	CABundle string `json:"caBundle,omitempty"`
 }
 
 // RunnerSpec is the call-time input for running one script in a fresh sandbox.
@@ -71,6 +74,11 @@ func (s RunnerSpec) Validate() error {
 	}
 	return nil
 }
+
+// EnvOpenShellConfigDir tells the dispatcher where the controller mounted the
+// operator-level OpenShell gateway Secret. The OpenShell executor reads its
+// gateway connection settings from that directory.
+const EnvOpenShellConfigDir = "MCPTOOLSET_OPENSHELL_CONFIG_DIR"
 
 // ErrExecutionTimeout reports that the submitted code did not finish within
 // its execution timeout. An executor wraps it so that the dispatcher reports a

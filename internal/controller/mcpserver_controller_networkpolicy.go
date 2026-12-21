@@ -54,10 +54,11 @@ func (r *MCPServerReconciler) ensureNetworkPolicy(
 	logger := log.FromContext(ctx)
 
 	// Compose the derived restricted-posture ingress peers additively: the
-	// operator's own controller pod (so verification can reach the operand) plus
-	// any gateway peer. NetworkPolicy "from" peers are OR'ed, so both sources are
-	// admitted. Both are nil outside the restricted posture or when the server
-	// declares its own ingress source.
+	// operator's own controller pod (so verification can reach the operand), any
+	// gateway peer, and the Code Mode clients of the MCPToolsets that list the
+	// server. NetworkPolicy "from" peers are OR'ed, so all sources are admitted.
+	// All are nil outside the restricted posture or when the server declares its
+	// own ingress source.
 	derivedPeers := r.operatorIngressPeers(ctx, mcpServer)
 	gatewayPeers, gwErr := r.gatewayIngressPeers(ctx, mcpServer)
 	if gwErr != nil {
@@ -65,6 +66,12 @@ func (r *MCPServerReconciler) ensureNetworkPolicy(
 		return nil, gwErr
 	}
 	derivedPeers = append(derivedPeers, gatewayPeers...)
+	codeModePeers, cmErr := r.codeModeIngressPeers(ctx, mcpServer)
+	if cmErr != nil {
+		logger.Error(cmErr, "Failed to resolve Code Mode ingress peers")
+		return nil, cmErr
+	}
+	derivedPeers = append(derivedPeers, codeModePeers...)
 	netpol := r.createNetworkPolicy(mcpServer, derivedPeers)
 	if err := controllerutil.SetControllerReference(mcpServer, netpol, r.Scheme); err != nil {
 		logger.Error(err, "Failed to set controller reference for NetworkPolicy")
@@ -191,7 +198,13 @@ func buildEgressRules(mcpServer *mcpv1.MCPServer) []networkingv1.NetworkPolicyEg
 		return []networkingv1.NetworkPolicyEgressRule{{}}
 	}
 
+	// Port 53 is the standard DNS Service port. Some distributions run their
+	// cluster DNS pods on container port 5353 behind the port 53 Service, and
+	// network plugins typically evaluate NetworkPolicy egress against the
+	// post-DNAT pod port, so without 5353 name resolution would be blocked on
+	// those clusters once egress is restricted.
 	dnsPort := intstr.FromInt32(53)
+	dnsAltPort := intstr.FromInt32(5353)
 	udp := corev1.ProtocolUDP
 	tcp := corev1.ProtocolTCP
 
@@ -199,6 +212,8 @@ func buildEgressRules(mcpServer *mcpv1.MCPServer) []networkingv1.NetworkPolicyEg
 		Ports: []networkingv1.NetworkPolicyPort{
 			{Port: &dnsPort, Protocol: &udp},
 			{Port: &dnsPort, Protocol: &tcp},
+			{Port: &dnsAltPort, Protocol: &udp},
+			{Port: &dnsAltPort, Protocol: &tcp},
 		},
 	}
 	if mcpServer.Spec.Network.DNSEgressPeer != nil {
