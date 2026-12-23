@@ -1547,7 +1547,7 @@
 <tr>
 <td><code>network.dnsEgressPeer</code></td>
 <td>Scopes the automatic DNS rule to a specific destination</td>
-<td>DNS (port 53) allowed to any destination</td>
+<td>DNS (ports 53 and 5353) allowed to any destination</td>
 </tr>
 </tbody>
 </table>
@@ -1561,7 +1561,7 @@
 </div>
 <div class="admonition warning">
 <p class="admonition-title">DNS is always permitted when egress is restricted</p>
-<p>As soon as <code>egressTo</code> or <code>egressPorts</code> is set, the operator prepends an egress rule allowing UDP and TCP port <code>53</code> so pods can still resolve names. Use <code>dnsEgressPeer</code> to narrow that rule to your cluster's DNS service. <code>dnsEgressPeer</code> on its own does <strong>not</strong> activate egress restrictions.</p>
+<p>As soon as <code>egressTo</code> or <code>egressPorts</code> is set, the operator prepends an egress rule allowing UDP and TCP ports <code>53</code> and <code>5353</code> so pods can still resolve names (some distributions run cluster DNS pods on <code>5353</code> behind the <code>53</code> Service port, and NetworkPolicy is evaluated against the pod port). Use <code>dnsEgressPeer</code> to narrow that rule to your cluster's DNS service. <code>dnsEgressPeer</code> on its own does <strong>not</strong> activate egress restrictions.</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Restricted default posture only admits the operator and the gateway</p>
