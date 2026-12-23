@@ -1,6 +1,6 @@
 # Manifest lint profile registry for kube-linter.
 #
-# Include from the root Makefile (GNU Make):
+# Include from Makefile-ocp.mk (GNU Make):
 #
 #     include hack/lint-manifests.mk
 #
@@ -24,7 +24,7 @@ lint-manifests/odh:
 
 lint-manifests: ## Lint every manifest profile (all run; fails afterwards)
 	@failed=0; for profile in $(LINT_PROFILES); do \
-	  $(MAKE) --no-print-directory lint-manifests/$$profile || failed=1; done; exit $$failed
+	  $(MAKE) -f Makefile-ocp.mk --no-print-directory lint-manifests/$$profile || failed=1; done; exit $$failed
 
 # CI discovers its matrix from this target: the workflow converts the
 # output to a JSON matrix object. The contract - one plain profile per

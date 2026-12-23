@@ -1,6 +1,6 @@
 # Manifest linting
 
-Run `make lint-manifests` from the repository root with Go, GNU Make, Bash, and jq. The command renders and checks the `odh` profile, and fails on findings or tool errors. GitHub Actions uses the same profile on pull requests to `main`.
+Run `make -f Makefile-ocp.mk lint-manifests` from the repository root with Go, GNU Make, Bash, and jq. The command renders and checks the `odh` profile, and fails on findings or tool errors. GitHub Actions uses the same profile on pull requests to `main`.
 
 The profile covers the rendered resources from `config/overlays/odh` and its inputs. This is the overlay the MCP Lifecycle Module Operator selects when it builds the operand installer. Standalone overlays such as `manager-debug`, `e2e-restricted`, `coverage`, `default-with-webhook`, and `storage-migration`, along with samples and test data, are outside that installer.
 

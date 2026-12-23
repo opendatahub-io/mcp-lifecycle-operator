@@ -11,6 +11,7 @@ GO_TOOLCHAIN := local
 LOCALBIN ?= $(CURDIR)/bin/openshift
 
 include Makefile
+include hack/lint-manifests.mk
 
 # E2E test container image.
 IMAGE_TAG_BASE_E2E ?= $(IMAGE_TAG_BASE)/e2e

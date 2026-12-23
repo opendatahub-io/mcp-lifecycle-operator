@@ -23,6 +23,7 @@
 # ---- Re-include downstream additions (DO NOT REMOVE) ----
 !Makefile
 !Makefile-ocp.mk
+!hack/lint-manifests.mk
 !LICENSE
 !test/
 !test/**

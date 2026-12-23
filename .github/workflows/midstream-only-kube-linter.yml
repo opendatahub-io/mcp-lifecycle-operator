@@ -28,7 +28,7 @@ jobs:
       - name: Discover lint profiles
         id: profiles
         run: |
-          profiles="$(make -s print-lint-profiles)"
+          profiles="$(make -f Makefile-ocp.mk -s print-lint-profiles)"
           if [ -z "$profiles" ]; then
             echo 'no lint profiles in the registry' >&2
             exit 1
@@ -88,7 +88,7 @@ jobs:
             echo "invalid profile name: $LINT_PROFILE" >&2
             exit 1
           }
-          make "lint-manifests/$LINT_PROFILE"
+          make -f Makefile-ocp.mk "lint-manifests/$LINT_PROFILE"
       - name: Upload kube-linter SARIF
         # Fork pull requests run with a read-only GITHUB_TOKEN, so the
         # upload would fail with a 403 after a green lint. The lint
